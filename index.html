@@ -297,7 +297,7 @@
     <button class="btn" id="resendBtn" style="margin-top:16px;width:100%">Send again</button>
     <button class="btn ghost" id="outlookBtn" style="width:100%;display:none">Open in Outlook app</button>
     <pre class="report" id="reportOut"></pre>
-    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-10-20a</div>
+    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-10-26a</div>
     <button class="btn ghost" id="homeBtn">Home</button>
   </section>
 </main>
@@ -393,8 +393,7 @@ var AREAS = {
     "Exception (J2J/RTS/QC Focal)",
     "Kit Cell",
     "One Cell/BO",
-    "Toting",
-    "Checks if all printers, monitors & sealer machines are in working condition"
+    "Toting"
   ],
   "RedLion 2|NSSC|Rack Storage": [
     "TTS Racking"
@@ -500,7 +499,7 @@ var AREAS = {
 /* Helper — returns the area list for the current Site + BU + Category */
 function getAreas(site, bu, cat){ return AREAS[site + "|" + bu + "|" + cat] || []; }
 
-/* Questions stay per category — the same 12/14/15 questions regardless of site */
+/* Questions stay per category — the same 13/14/15 questions regardless of site */
 var QUESTIONS = {
   "Functional Area": [
     "No irrelevant reference materials, documents, drawings, etc 没有无关的参考资料，文件，图纸等",
@@ -514,7 +513,8 @@ var QUESTIONS = {
     "Equipment and tools are kept clean and in good condition 设备和工具保持清洁且状态良好",
     "Desks and other furniture are kept clean 书桌和其他家具保持清洁",
     "Lighting is in working condition 照明灯处于工作状态",
-    "To be picture and Signage are available 提供图片和标牌"
+    "To be picture and Signage are available 提供图片和标牌",
+    "Checks if all printers, monitors & sealer machines are in working condition 检查所有打印机、屏幕显示器和封口机是否处于正常工作状态"
   ],
   "Floor Storage": [
     "No empty pallets or other wastes 没有空托盘或其他不需要的包装",
