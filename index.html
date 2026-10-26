@@ -297,7 +297,7 @@
     <button class="btn" id="resendBtn" style="margin-top:16px;width:100%">Send again</button>
     <button class="btn ghost" id="outlookBtn" style="width:100%;display:none">Open in Outlook app</button>
     <pre class="report" id="reportOut"></pre>
-    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-10-26a</div>
+    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-10-26b</div>
     <button class="btn ghost" id="homeBtn">Home</button>
   </section>
 </main>
@@ -497,6 +497,11 @@ var AREAS = {
 };
 
 /* Helper — returns the area list for the current Site + BU + Category */
+/* Questions whose comment is compulsory when answered "No" */
+function commentRequired(i){
+  var q = (QUESTIONS[state.cat] || [])[i] || "";
+  return q.indexOf("Checks if all printers, monitors & sealer machines") === 0;
+}
 function getAreas(site, bu, cat){ return AREAS[site + "|" + bu + "|" + cat] || []; }
 
 /* Questions stay per category — the same 13/14/15 questions regardless of site */
@@ -750,8 +755,8 @@ function startForm(cat){
     var no  = document.createElement("button"); no.type="button";  no.className="no";  no.textContent="No";
     yn.appendChild(yes); yn.appendChild(no); card.appendChild(yn);
     var cbox = document.createElement("div"); cbox.className = "qcomment";
-    var ci = document.createElement("input"); ci.type="text"; ci.placeholder="Comment - what is the issue? (optional)";
-    ci.oninput = function(){ state.comments[i] = ci.value.trim(); };
+    var ci = document.createElement("input"); ci.type="text"; ci.placeholder = commentRequired(i) ? "Comment - which machine / what is the issue? (required) *" : "Comment - what is the issue? (optional)";
+    ci.oninput = function(){ state.comments[i] = ci.value.trim(); refresh(); };
     cbox.appendChild(ci); card.appendChild(cbox);
     yes.onclick = function(){ state.answers[i]="Yes"; yes.classList.add("on"); no.classList.remove("on"); cbox.classList.remove("show"); refresh(); };
     no.onclick  = function(){ state.answers[i]="No";  no.classList.add("on");  yes.classList.remove("on"); cbox.classList.add("show"); refresh(); };
@@ -850,7 +855,9 @@ function refresh(){
   var areaOk = formArea !== "";
   var dateOk = document.getElementById("dateInput").value !== "";
   var qOk = state.answers.every(function(a){ return a !== null; });
-  var ready = empOk && areaOk && dateOk && state.shift && qOk;
+  var cMiss = [];
+  state.answers.forEach(function(a,i){ if (a==="No" && commentRequired(i) && !state.comments[i]) cMiss.push("Q"+(i+1)+" comment"); });
+  var ready = empOk && areaOk && dateOk && state.shift && qOk && cMiss.length===0;
   submitBtn.disabled = !ready;
   submitBtn.classList.toggle("ready", ready);
   submitBtn.textContent = ready ? "Submit" : "Complete required fields";
@@ -860,6 +867,7 @@ function refresh(){
   if (!dateOk) missing.push("Date");
   if (!state.shift) missing.push("Shift");
   if (!qOk) missing.push("all questions");
+  missing = missing.concat(cMiss);
   document.getElementById("submitHint").textContent = missing.length ? "Still needed: " + missing.join(", ") : "";
 }
 
