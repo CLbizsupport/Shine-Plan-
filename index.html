@@ -297,7 +297,7 @@
     <button class="btn" id="resendBtn" style="margin-top:16px;width:100%">Send again</button>
     <button class="btn ghost" id="outlookBtn" style="width:100%;display:none">Open in Outlook app</button>
     <pre class="report" id="reportOut"></pre>
-    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-10-26b</div>
+    <div class="hint" style="text-align:center;margin-top:8px;opacity:.6">build 2026-12-08b</div>
     <button class="btn ghost" id="homeBtn">Home</button>
   </section>
 </main>
@@ -499,7 +499,7 @@ var AREAS = {
 /* Helper — returns the area list for the current Site + BU + Category */
 /* Questions whose comment is compulsory when answered "No" */
 function commentRequired(i){
-  var q = (QUESTIONS[state.cat] || [])[i] || "";
+  var q = getQuestions(state.site, state.bu, state.cat)[i] || "";
   return q.indexOf("Checks if all printers, monitors & sealer machines") === 0;
 }
 function getAreas(site, bu, cat){ return AREAS[site + "|" + bu + "|" + cat] || []; }
@@ -507,52 +507,47 @@ function getAreas(site, bu, cat){ return AREAS[site + "|" + bu + "|" + cat] || [
 /* Questions stay per category — the same 13/14/15 questions regardless of site */
 var QUESTIONS = {
   "Functional Area": [
-    "No irrelevant reference materials, documents, drawings, etc 没有无关的参考资料，文件，图纸等",
-    "Confidential documents are disposed into designated bin 机密文件放入指定的垃圾箱",
-    "All tools and equipment are stored in a fixed place with label 所有工具和设备均存放在有标签的固定位置",
-    "Cabinets, shelves and files are labelled for identification 橱柜，架子和文件都标有识别标签",
-    "Safety equipment easily accessible and in good condition 安全设备易于接近且状况良好",
-    "Walkways and aisles are cleared 清理人行道和过道",
-    "Floor lines are visible 地板线可见",
-    "Shelves and cabinets are kept clean and in good condition 架子和柜子要保持清洁并保持良好状态",
-    "Equipment and tools are kept clean and in good condition 设备和工具保持清洁且状态良好",
-    "Desks and other furniture are kept clean 书桌和其他家具保持清洁",
-    "Lighting is in working condition 照明灯处于工作状态",
-    "To be picture and Signage are available 提供图片和标牌",
+    "No damaged pallets, consumables and equipment in area 区域内没有损坏的托盘、耗材和设备",
+    "No unnecessary equipment and tools / outdated documents 没有不必要的设备和工具/过期文件",
+    "No personal items, food and drinks in the area 区域内没有个人物品、食物和饮料",
+    "Walkways, driveways, exits and safety equipment are not obstructed 人行道、车道、出口和安全设备没有被阻挡",
+    "Floor markings are visible and not damaged (e.g. walkway, driveway, staging, work areas) 地面标识（如人行道、车道、暂存区、工作区）清晰且没有损坏",
+    "Consumables, tools & equipment have labelled fixed locations 耗材、工具和设备均有标识清楚的固定位置",
+    "Sufficient consumables and tools to start work 有足够的耗材和工具可开始工作",
+    "Cables and wires are neatly organized and safely secured 电缆和电线整齐有序并已安全固定",
+    "Signages follow DSV standards and in good condition 标牌符合DSV标准且状况良好",
+    "Waste bins are in designated areas and used 废物箱放置在指定区域并被使用",
+    "Work Areas / Workstations are kept clean with no visible rubbish 工作区/工作站保持清洁，没有可见垃圾",
+    "Visual Standards (To-Be Pictures) are displayed and followed 视觉标准（“正确的标准图片”）已放置并被遵守",
     "Checks if all printers, monitors & sealer machines are in working condition 检查所有打印机、屏幕显示器和封口机是否处于正常工作状态"
   ],
   "Floor Storage": [
-    "No empty pallets or other wastes 没有空托盘或其他不需要的包装",
-    "No damage crate, tilt and shock watch activated 没有损坏箱子，倾斜和震动表被启动",
-    "Free access to firefighter access, fire hose reel or fire extinguisher 没有阻碍通往消防员通道，消防水带卷盘或灭火器",
+    "No damaged pallets, consumables and equipment in area 区域内没有损坏的托盘、耗材和设备",
+    "No unnecessary equipment and tools / outdated documents 没有不必要的设备和工具/过期文件",
+    "No personal items, food and drinks in the area 区域内没有个人物品、食物和饮料",
+    "Walkways, driveways, exits and safety equipment are not obstructed 人行道、车道、出口和安全设备没有被阻挡",
+    "Required consumables and tools have labelled fixed locations 所需的耗材和工具有带标签的固定位置",
+    "Sufficient consumables and tools to start work 有足够的耗材和工具可开始工作",
+    "Floor markings are clear and not damaged 地面标识清晰且没有损坏",
     "Location labels are in good condition 位置标签状况良好",
-    "Floor lines are visible 可以看到地板线",
-    "Crates stacked safely 箱子安全堆放",
-    "Putaway or other relevant labels pasted on crate are visible 粘贴在木箱上的入库标签或其他相关标签清楚可见",
-    "Walkways and aisles are cleared 人行道和过道无阻隔",
-    "Fire equipment are in good condition 安全设备状况良好",
-    "Lighting is sufficient 照明足够",
-    "Pest control mechanism in place and effective 害虫控制机制存在且有效",
-    "Goods are kept clean 货物保持清洁",
-    "To be picture and Signage are available 工作站上找到\u201c正确的标准图片\u201d和标牌",
-    "No overflow of goods in location 位置无货物溢出"
+    "Signages follow DSV standards and in good condition 标牌符合DSV标准且状况良好",
+    "Pallets do not stick out into the driveway 托盘没有伸出到过道",
+    "Floor storage areas are kept clean with no visible rubbish 工作区/工作站保持清洁，没有可见垃圾",
+    "Visual Standards (To-Be Pictures) are displayed and followed 视觉标准（“正确的标准图片”）已放置并被遵守"
   ],
   "Rack Storage": [
-    "No empty cartons or other wastes 没有空纸箱或其他不需要的包装",
-    "No damage pallet and carton 无损坏托盘和纸箱",
-    "Free access to firefighter access, fire hose reel or fire extinguisher 没有阻碍通往消防员通道，消防水带卷盘或灭火器",
+    "No damaged pallets, cartons, racking and shelves 没有损坏的托盘、纸箱、货架和层板",
+    "Aisles and safety / fire equipment are not blocked 过道和安全/消防设备没有被阻挡",
+    "No personal items, food and drinks in the area 区域内没有个人物品、食物和饮料",
+    "Required consumables and tools have labelled fixed locations 所需的耗材和工具有带标签的固定位置",
+    "Sufficient consumables and tools to start work 有足够的耗材和工具可开始工作",
+    "Floor markings are clear and not damaged 地面标识清晰且没有损坏",
+    "Signages follow DSV standards and in good condition 标牌符合DSV标准且状况良好",
     "Location labels are in good condition 位置标签状况良好",
-    "No damage racking or shelve 无损坏架子或货架",
-    "Fragile parts store in good condition 易碎物件存放状况良好",
-    "Walkways and aisles are cleared 人行道和过道无阻隔",
-    "Parts or box not protruding from location or pallet 产品或盒子未从位置或货盘突出",
-    "Rack aisles lines are visible 可以看到货架走道线",
-    "Goods that exceed man height are shrink wrap 超过了人身高的货物有收缩包装",
-    "Lighting is sufficient 照明足够",
-    "Pest control mechanism in place and effective 害虫控制机制存在且有效",
-    "Goods are kept clean 货物保持清洁",
-    "Loose parts are pack in plastic bag or box 松散的零件装在塑料袋或盒子里",
-    "To be picture and Signage are available 工作站上找到\u201c正确的标准图片\u201d和标牌"
+    "Loose items in racking are properly wrapped 货架上的散放物品已妥善包裹",
+    "Pallets do not stick out into the aisle 托盘没有伸出到过道",
+    "Area is clean with no visible rubbish 区域清洁，没有可见垃圾",
+    "Visual Standards (To-Be Pictures) are displayed and followed 视觉标准（“正确的标准图片”）已放置并被遵守"
   ]
 };
 
@@ -561,6 +556,14 @@ var CAT_NOTES = {
   "Floor Storage": "Floor stacking and staging areas",
   "Rack Storage": "Racking and high-bay areas"
 };
+/* BU-specific question sets: override QUESTIONS for one Site|BU|Category.
+   Any Site+BU not listed here uses the standard QUESTIONS above. */
+var QUESTIONS_BY_BU = {
+  /* e.g. "RedLion 2|NSSC|Functional Area": [ ...questions... ] */
+};
+function getQuestions(site, bu, cat){
+  return QUESTIONS_BY_BU[site + "|" + bu + "|" + cat] || QUESTIONS[cat] || [];
+}
 var CATS = Object.keys(QUESTIONS);
 /* ================= end of editable part ==================== */
 
@@ -722,7 +725,7 @@ document.getElementById("areaBtn").onclick = function(){
 };
 function startForm(cat){
   state.cat = cat;
-  var qs = QUESTIONS[cat];
+  var qs = getQuestions(state.site, state.bu, cat);
   state.answers = qs.map(function(){return null;});
   state.comments = qs.map(function(){return "";});
   state.shift = null;
@@ -825,7 +828,7 @@ function setNotInUse(on){
   btn.textContent = state.niu ? "✓ Marked NOT IN USE — tap to undo"
                               : "Area not in use today (skip checklist)";
   document.getElementById("checkWrap").style.display = state.niu ? "none" : "";
-  var qs = QUESTIONS[state.cat] || [];
+  var qs = getQuestions(state.site, state.bu, state.cat);
   if (state.niu){
     state.answers = qs.map(function(){ return "N/A"; });
     state.comments = qs.map(function(){ return ""; });
@@ -927,7 +930,7 @@ function buildEmailBody(includeSendTo, leadSubject){
 }
 /* Full report shown on screen (with question text) */
 function buildFullReport(){
-  var qs = QUESTIONS[state.cat];
+  var qs = getQuestions(state.site, state.bu, state.cat);
   var L = [buildEmailBody(), "", "--- Question reference ---"];
   qs.forEach(function(q,i){ L.push("Q"+(i+1)+": " + q); });
   return L.join("\n");
@@ -1268,7 +1271,7 @@ function showDetail(e){
 
   var box = document.getElementById("detAnswers");
   box.innerHTML = "";
-  var qs = QUESTIONS[e.cat] || [];
+  var qs = getQuestions(e.site, e.bu, e.cat);
   (e.ans || []).forEach(function(a){
     var row = document.createElement("div");
     row.className = "drow";
